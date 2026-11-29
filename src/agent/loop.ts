@@ -90,10 +90,16 @@ export function systemPrompt(arm: Arm['name'], s: Sandbox) {
   ].join('\n');
 }
 
+// What a live display sees while the agent works: its text for each turn, and each tool call as it returns.
+export type AgentEvent =
+  | { kind: 'text'; turn: number; text: string }
+  | { kind: 'call'; turn: number; name: string; input: unknown; output: string; isError: boolean; ms: number };
+
 type AgentOptions = {
   model?: { id: string; effort: typeof EFFORT; maxTurns: number };
   guide?: string;
   billing?: { reserve(): void; settle(usd: number): void; rejected(error: unknown): void };
+  onEvent?: (event: AgentEvent) => void;
 };
 
 export async function runAgent(arm: Arm, sandbox: Sandbox, task: string, client = new Anthropic({ maxRetries: 6 }), options: AgentOptions = {}): Promise<AgentResult> {
@@ -144,6 +150,7 @@ export async function runAgent(arm: Arm, sandbox: Sandbox, task: string, client 
     const record: TurnRecord = { turn, text, calls: [], usage: u, costUsd: turnCost, stopReason: response.stop_reason };
     turns.push(record);
     messages.push({ role: 'assistant', content: response.content });
+    if (text) options.onEvent?.({ kind: 'text', turn, text });
 
     if (response.stop_reason === 'refusal') { outcome = 'refusal'; finalText = text; break; }
     if (response.stop_reason === 'pause_turn') continue;
@@ -165,7 +172,9 @@ export async function runAgent(arm: Arm, sandbox: Sandbox, task: string, client 
       const out = await arm.execute(use.name, use.input);
       toolCalls++;
       if (out.isError) toolErrors++;
-      record.calls.push({ name: use.name, input: use.input, output: out.content.slice(0, 4000), isError: out.isError, ms: Date.now() - t0 });
+      const call = { name: use.name, input: use.input, output: out.content.slice(0, 4000), isError: out.isError, ms: Date.now() - t0 };
+      record.calls.push(call);
+      options.onEvent?.({ kind: 'call', turn, ...call });
       results.push({ type: 'tool_result', tool_use_id: use.id, content: out.content, is_error: out.isError });
     }
     messages.push({ role: 'user', content: results });

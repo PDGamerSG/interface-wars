@@ -29,7 +29,9 @@ a completed report.
 
 To replay the recorded demo without credentials, Docker, model calls or network access, run `npm run demo`. It prints
 the matched `apple_pay_copy` comparison, the registered and staging-safe readings, the human approval and the six
-post-ship jobs. The timed presentation is in [the demo storyboard](DEMO_STORYBOARD.md).
+post-ship jobs. The timed presentation is in [the demo storyboard](DEMO_STORYBOARD.md). To show real agents on the
+local lab instead, with each tool call printed live and the result kept in the Flagsmith dashboard, use `npm run live`
+([live demo runbook](LIVE_DEMO.md)).
 
 ### Run a fresh experiment
 

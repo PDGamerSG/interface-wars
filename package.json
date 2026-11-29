@@ -26,6 +26,7 @@
     "matched": "node src/matched/run.ts",
     "plan": "node src/cli.ts plan",
     "demo": "node scripts/demo.ts",
+    "live": "node scripts/live.ts",
     "release": "node skills/flagsmith-release-gate/scripts/release.ts",
     "evidence": "node scripts/evidence.ts",
     "tokens": "node scripts/count-tokens.ts",
