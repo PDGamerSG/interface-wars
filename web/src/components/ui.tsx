@@ -102,13 +102,15 @@ export function ResultTag({ correct, outcome }: { correct: boolean; outcome?: st
   );
 }
 
-/** Thin rate bar with a tick for every trial. */
-export function RateBar({ correct, n, color, label }: { correct: number; n: number; color: string; label: string }) {
+/** Segmented HP bar: `filled` of `total` segments. */
+export function HpBar({ value, segments = 20, color, label }: { value: number; segments?: number; color: string; label: string }) {
   const [ref, inView] = useInView<HTMLDivElement>(0.5);
+  const filled = Math.round(value * segments);
   return (
-    <div ref={ref} className={`rate ${inView ? 'is-in' : ''}`} style={{ '--c': color, '--p': correct / n } as CSSProperties} role="img" aria-label={label}>
-      <span className="rate__fill" />
-      <span className="rate__ticks" style={{ '--n': n } as CSSProperties} />
+    <div ref={ref} className={`hp ${inView ? 'is-in' : ''}`} style={{ '--c': color } as CSSProperties} role="img" aria-label={label}>
+      {Array.from({ length: segments }, (_, i) => (
+        <i key={i} className={i < filled ? 'on' : ''} style={{ '--i': i } as CSSProperties} />
+      ))}
     </div>
   );
 }
@@ -116,7 +118,7 @@ export function RateBar({ correct, n, color, label }: { correct: number; n: numb
 export function Loading({ label = 'Loading the archive' }: { label?: string }) {
   return (
     <div className="loading" role="status">
-      <span className="switch-mark is-on is-busy" aria-hidden="true">
+      <span className="loading__toggle" aria-hidden="true">
         <i />
       </span>
       {label}
