@@ -1,6 +1,6 @@
 # Handoff: Interface Wars (Toggle Wars hackathon entry)
 
-Updated 2026-11-27 21:00 UTC. **Deadline: 2026-11-29 20:00 IST = 14:30 UTC.**
+Updated 2026-11-29 08:00 UTC. **Deadline: 2026-11-29 20:00 IST = 14:30 UTC.**
 
 ## 1. Context
 
@@ -8,7 +8,7 @@ Hackathon: WeMakeDevs x Flagsmith "Toggle Wars" (https://www.wemakedevs.org/hack
 Flagsmith, Impact, Creativity and Demo video (about 25% each). Submit a public GitHub repo, a README (setup, "how we
 used Flagsmith", AI tools used) and a demo video under 3 minutes. Target: Track 01 "Test Something Real"; the Agent
 Skill is also eligible for Track 04. **User rule: no AI attribution lines in commits or PR text, and no rewritten
-commit dates.** The user records the demo video. The website is the next piece of work.
+commit dates.** The user records the demo video. The results site is built and live (section 3).
 
 ## 2. Status: the experiment is done
 
@@ -25,7 +25,8 @@ commit dates.** The user records the demo video. The website is the next piece o
 | Token counts | `runs/interface-tokens.json`: MCP tools 29,270 tokens per request, bash tool 611, skill 1,950 |
 | Web data | `node scripts/export-web-data.ts main` writes `web/public/data/` (3.6 MB, credential guard) |
 | README | Results, Flagsmith usage, findings, setup, AI tools used (wording still to confirm with the user) |
-| CI | `.github/workflows/selftest.yml`: lab, verifier self-test, dry-run pipeline, readout and export guard |
+| CI | `.github/workflows/selftest.yml` (workflow `checks`): type-check, unit tests, skill-check replay, credential scan, site build, lab, verifier self-test, dry-run pipeline, readout and export guard |
+| Site | `web/` (React, Vite, three.js), built by `judge-site/build.mjs`, live at https://interfacewars.pallabdas.me |
 
 Spend so far: $1.00 of the $15 cap (`runs/spend.local.json`). The API key is only in `.env`.
 
@@ -35,16 +36,17 @@ A separate `flagsmith-release-gate` Agent Skill is available for production-styl
 
 ## 3. Next
 
-1. **Operational controls** are now available through `ops:setup`, `ops:pause` and `ops:resume`. The control
+1. Done: **operational controls** through `node src/cli.ts ops:setup`, `ops:pause` and `ops:resume`. The control
    Flagsmith project exposes `trials_enabled` and `spend_cap_usd`; the runner reads them before each trial.
-2. **Website** in `web/`, planned in `docs/WEBSITE_PLAN.md` (stack from the user's On-Record project: React 19,
-   React Router 7, Vite 8, TypeScript 6, plain CSS tokens, oxlint, fontsource, Phosphor). Data comes from
-   `web/public/data/`. Product context for the design workflow is in `PRODUCT.md`. A visual direction round was
-   started (roll assigned "The Fight Card", pick "Trial Report") but the user paused the frontend before choosing.
+2. Done: **the results site** in `web/` (React 19, React Router 7, Vite 8, three.js, plain CSS tokens, fontsource,
+   Phosphor) uses the dark pixel-art design from PR #32, restored by PR #34. Pages: home (verdict, findings), arena
+   (one job in three arms), all 255 trials with filters, a page per trial, method and 404. Every number comes from
+   `web/public/data/`.
 3. Done: the judge site is live at https://interfacewars.pallabdas.me (Render static site, Namecheap CNAME). `.github/workflows/deploy.yml` deploys it after CI passes on `main` and checks the live `version.json`.
 4. Confirm the README "AI tools used" wording with the user.
 5. Upstream status is in `docs/FLAGSMITH_FINDINGS.md#upstream-status`. Check it before filing another finding.
-6. Submit on the WeMakeDevs page before 14:30 UTC on 29 November.
+6. The user records the demo video (`docs/DEMO_STORYBOARD.md`) and submits on the WeMakeDevs page before 14:30 UTC
+   on 29 November.
 
 ## 4. Facts learned the hard way
 
