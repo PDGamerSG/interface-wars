@@ -205,6 +205,12 @@ in the requested hypothesis. Both revisions passed all 51 jobs on the other 15 t
 fresh experiments seeded at 100% enrollment. Starting one of the newly staged drafts falls outside this comparison.
 [Comparison plan](prereg/SKILL_V2_CHECK.md) · [Results and trial records](runs/skill-check.md)
 
+### Revision 3: exact hypothesis text
+
+Revision 3 keeps revision 2's staged rollout and adds an explicit character-for-character hypothesis rule. It preserves
+quotation marks and punctuation inside the value and excludes punctuation from the surrounding task sentence. It is
+pinned in `src/arms/skill.ts` and has not been run in a paid comparison yet.
+
 ## Repository map
 
 | Path | What it is |
@@ -217,6 +223,7 @@ fresh experiments seeded at 100% enrollment. Starting one of the newly staged dr
 | `src/experiment/` | Flagsmith experiment control plane, SDK assignment and events, readout |
 | `skills/flagsmith-ops/` | The Agent Skill, revision 1 (frozen for the archived study) |
 | `skills/flagsmith-ops-v2/` | Revision 2, which stages experiment drafts with enrollment off |
+| `skills/flagsmith-ops-v3/` | Revision 3, which also copies hypothesis text exactly |
 | `prereg/` | The pre-registration |
 | `runs/` | Per-turn records with clipped tool output, final state diffs and readouts |
 | `judge-site/` | The static site at interfacewars.pallabdas.me |

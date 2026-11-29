@@ -1,6 +1,7 @@
 // Skill revisions for the cli_skill arm. Each revision is pinned by the SHA-256 of its SKILL.md, so a trial can only
 // run a revision whose text was fixed before the run. Revision 1 is the registered skill of the archived study
-// (prereg/PREREGISTRATION.md). Revision 2 stages experiment drafts with enrollment off.
+// (prereg/PREREGISTRATION.md). Revision 2 stages experiment drafts with enrollment off. Revision 3 also makes
+// hypothesis copying character-for-character explicit after the descriptive revision check found punctuation drift.
 //
 // Every revision is mounted at /skills/flagsmith-ops/SKILL.md, the path the system prompt names, so the prompt is
 // byte-identical across revisions and only the skill text differs. Only the selected revision's directory is mounted.
@@ -12,6 +13,7 @@ import { ROOT } from '../lab/config.ts';
 export const SKILL_REVISIONS = {
   'flagsmith-ops': 'f6f350aec5da331637eaf740f37da39445b693b57967531bd377fca89c509328',
   'flagsmith-ops-v2': '19b412bfdfa744c5b694bd65148ef45c5575db3d426f1dcba5e64146c94f6de8',
+  'flagsmith-ops-v3': '7b3ce94db15b9e195ab5beafebb16550e315085e02880f0786024b7f053009ff',
 } as const;
 export type SkillRevision = keyof typeof SKILL_REVISIONS;
 export const DEFAULT_SKILL: SkillRevision = 'flagsmith-ops';

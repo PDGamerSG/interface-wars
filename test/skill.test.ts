@@ -27,8 +27,19 @@ test('an unset IW_SKILL selects revision 1', () => {
 });
 
 test('an unknown revision is refused', () => {
-  assert.throws(() => selectedSkill('flagsmith-release-gate'), /IW_SKILL must be one of flagsmith-ops, flagsmith-ops-v2/);
+  assert.throws(() => selectedSkill('flagsmith-release-gate'), /IW_SKILL must be one of flagsmith-ops, flagsmith-ops-v2, flagsmith-ops-v3/);
   assert.throws(() => selectedSkill('../skills/flagsmith-ops'), /IW_SKILL must be one of/);
+});
+
+test('revision 3 preserves the staged draft guidance and makes exact hypothesis copying explicit', () => {
+  const v2 = readFileSync(join(ROOT, 'skills', 'flagsmith-ops-v2', 'SKILL.md'), 'utf8');
+  const v3 = readFileSync(join(ROOT, 'skills', 'flagsmith-ops-v3', 'SKILL.md'), 'utf8');
+  assert.ok(v3.includes('"experiment_rollout":{"enabled":false,"rollout_percentage":0,'));
+  assert.ok(v3.includes('Copy it character-for-character from the task into the JSON body'));
+  assert.match(v3, /Do not add or\s+remove punctuation from the surrounding task sentence/);
+  assert.ok(v3.includes('/rollout/ -X PATCH'));
+  assert.ok(v2.includes('"experiment_rollout":{"enabled":false,"rollout_percentage":0,'));
+  assert.ok(v2.includes('/rollout/ -X PATCH'));
 });
 
 test('an edited revision is refused until it is pinned', () => {
