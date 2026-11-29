@@ -226,7 +226,8 @@ pinned in `src/arms/skill.ts` and has not been run in a paid comparison yet.
 | `skills/flagsmith-ops-v3/` | Revision 3, which also copies hypothesis text exactly |
 | `prereg/` | The pre-registration |
 | `runs/` | Per-turn records with clipped tool output, final state diffs and readouts |
-| `judge-site/` | The static site at interfacewars.pallabdas.me |
+| `web/` | The results site: React, Vite and three.js, reading the exported data in `web/public/data/` |
+| `judge-site/` | Builds `web/` into the static site served at interfacewars.pallabdas.me |
 | `docs/` | Findings, operations, evidence index, manifests, release gate and the demo storyboard |
 
 ## AI tools used
