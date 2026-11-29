@@ -1,8 +1,12 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { RenderPixelatedPass } from 'three/addons/postprocessing/RenderPixelatedPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import type { ArmKey, Job, TrialRow } from '../data/types';
-import { ARM_HEX, FAIL_GLOW_HEX, FALLEN_HEX, disposeScene, easeOutBounce, makeEnvironment, makeRenderer, prefersReducedMotion, runWhileVisible } from './common';
+import { ARM_HEX, BG_HEX, FAIL_HEX, disposeScene, easeOutBounce, makeEnvironment, makeRenderer, prefersReducedMotion, runWhileVisible } from './common';
 
 // Every counted trial is one voxel. Lanes are arms, ranks are the 16 job templates, failed trials topple over.
 
@@ -22,36 +26,37 @@ export interface HoverInfo {
 interface Props {
   trials: TrialRow[];
   jobs: Job[];
+  pixelated: boolean;
   highlight?: ArmKey | null;
   onHover: (info: HoverInfo | null) => void;
   onOpen: (id: string) => void;
 }
 
-export default function BattlefieldScene({ trials, jobs, highlight = null, onHover, onOpen }: Props) {
+export default function BattlefieldScene({ trials, jobs, pixelated, highlight = null, onHover, onOpen }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handlers = useRef({ onHover, onOpen });
   handlers.current = { onHover, onOpen };
-  const api = useRef<{ setHighlight: (arm: ArmKey | null) => void } | null>(null);
+  const api = useRef<{ setPixelated: (on: boolean) => void; setHighlight: (arm: ArmKey | null) => void } | null>(null);
 
+  useEffect(() => api.current?.setPixelated(pixelated), [pixelated]);
   useEffect(() => api.current?.setHighlight(highlight), [highlight]);
 
   useEffect(() => {
     const wrap = wrapRef.current!;
     const canvas = canvasRef.current!;
     const reduced = prefersReducedMotion();
-    const renderer = makeRenderer(canvas, { alpha: true, maxDpr: 2 });
-    renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = THREE.NeutralToneMapping;
+    const renderer = makeRenderer(canvas, { maxDpr: 2 });
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const labels = new CSS2DRenderer();
     labels.domElement.className = 'scene-labels';
     wrap.appendChild(labels.domElement);
 
     const scene = new THREE.Scene();
+    scene.background = new THREE.Color(BG_HEX);
     scene.environment = makeEnvironment(renderer);
-    scene.environmentIntensity = 0.7;
+    scene.environmentIntensity = 0.5;
 
     // ----- layout -----
     const families: string[] = [];
@@ -78,12 +83,12 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
     for (const arm of ARMS) {
       const plate = new THREE.Mesh(
         new THREE.BoxGeometry(laneWidth + 0.3, 0.12, depth + 0.9),
-        new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75 }),
+        new THREE.MeshStandardMaterial({ color: '#111018', roughness: 0.85 }),
       );
       plate.position.set(laneX(arm) + laneWidth / 2 - STEP / 2, -0.06 - SIZE / 2, depth / 2);
       plate.receiveShadow = true;
       world.add(plate);
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry), new THREE.LineBasicMaterial({ color: ARM_HEX[arm], transparent: true, opacity: 0.9 }));
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry), new THREE.LineBasicMaterial({ color: ARM_HEX[arm], transparent: true, opacity: 0.55 }));
       edges.position.copy(plate.position);
       world.add(edges);
 
@@ -108,12 +113,12 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
       world.add(label);
     });
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.16 }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.35 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -SIZE / 2 - 0.13;
     floor.receiveShadow = true;
     scene.add(floor);
-    const grid = new THREE.GridHelper(60, 60 / STEP, '#cfd6de', '#dde3e9');
+    const grid = new THREE.GridHelper(60, 60 / STEP, '#1d1b26', '#15131c');
     grid.position.y = -SIZE / 2 - 0.125;
     scene.add(grid);
 
@@ -132,12 +137,12 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
       list.forEach((trial, col) => {
         const home = new THREE.Vector3(laneX(arm) + col * STEP, 0, rowZ.get(template) ?? 0);
         const delay = ARMS.indexOf(arm) * 0.18 + (home.z / depth) * 0.9 + col * 0.03 + Math.random() * 0.08;
-        voxels.push({ trial, home, delay, topple: 0, color: new THREE.Color(trial.correct ? ARM_HEX[arm] : FALLEN_HEX), lift: 0 });
+        voxels.push({ trial, home, delay, topple: 0, color: new THREE.Color(trial.correct ? ARM_HEX[arm] : FAIL_HEX), lift: 0 });
       });
     }
     const mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(SIZE, SIZE, SIZE),
-      new THREE.MeshPhysicalMaterial({ roughness: 0.35, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.08 }),
       voxels.length,
     );
     mesh.castShadow = true;
@@ -148,14 +153,14 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
     // glow under failed voxels
     const failGlow = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(SIZE * 1.6, SIZE * 1.6),
-      new THREE.MeshBasicMaterial({ color: FAIL_GLOW_HEX, transparent: true, opacity: 0.16, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: FAIL_HEX, transparent: true, opacity: 0.18, depthWrite: false }),
       voxels.filter((v) => !v.trial.correct).length,
     );
     world.add(failGlow);
 
     // ----- light -----
-    scene.add(new THREE.HemisphereLight('#ffffff', '#cfd8e3', 1.0));
-    const sun = new THREE.DirectionalLight('#ffffff', 1.9);
+    scene.add(new THREE.HemisphereLight('#bdb6ff', '#120f18', 0.7));
+    const sun = new THREE.DirectionalLight('#ffffff', 2.2);
     sun.position.set(-8, 14, 10);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -174,10 +179,25 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
       camera.lookAt(0, 0, 0);
     };
 
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    const pixelPass = new RenderPixelatedPass(2, scene, camera, { normalEdgeStrength: 0.35, depthEdgeStrength: 0.5 });
+    const output = new OutputPass();
+    let pixelOn = pixelated;
+    const buildPasses = () => {
+      while (composer.passes.length) composer.removePass(composer.passes[0]);
+      composer.addPass(pixelOn ? pixelPass : renderPass);
+      composer.addPass(output);
+    };
+    buildPasses();
+
     const resize = () => {
       const { width, height } = wrap.getBoundingClientRect();
       if (!width || !height) return;
       renderer.setSize(width, height, false);
+      composer.setSize(width, height);
+      composer.setPixelRatio(renderer.getPixelRatio());
+      pixelPass.setPixelSize(Math.max(2, Math.round(2 * renderer.getPixelRatio())));
       labels.setSize(width, height);
       // fit the whole field, seen from the resting camera angle, with a margin for labels and the hover lift
       const aspect = width / height;
@@ -241,7 +261,13 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
     canvas.addEventListener('click', onClick);
 
     let highlightArm: ArmKey | null = highlight;
-    api.current = { setHighlight: (arm) => (highlightArm = arm) };
+    api.current = {
+      setPixelated: (on) => {
+        pixelOn = on;
+        buildPasses();
+      },
+      setHighlight: (arm) => (highlightArm = arm),
+    };
 
     // ----- animation -----
     let started = reduced ? -100 : -1;
@@ -257,7 +283,7 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
     const euler = new THREE.Euler();
     const tmpColor = new THREE.Color();
     const white = new THREE.Color('#ffffff');
-    const dim = new THREE.Color('#dfe4ea');
+    const dim = new THREE.Color('#2a2833');
 
     const frame = (now: number, dt: number) => {
       const time = now / 1000;
@@ -316,7 +342,7 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       failGlow.instanceMatrix.needsUpdate = true;
 
-      renderer.render(scene, camera);
+      composer.render(dt);
       labels.render(scene, camera);
     };
     const stop = runWhileVisible(wrap, frame);
@@ -332,6 +358,9 @@ export default function BattlefieldScene({ trials, jobs, highlight = null, onHov
       labels.domElement.remove();
       disposeScene(scene);
       scene.environment?.dispose();
+      pixelPass.dispose();
+      output.dispose();
+      composer.dispose();
       renderer.dispose();
     };
     // The scene is built once per data set.

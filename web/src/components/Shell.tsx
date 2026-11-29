@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { ArrowUpRight, GithubLogo } from '@phosphor-icons/react';
+import { GithubLogo, ArrowUpRight } from '@phosphor-icons/react';
+import { useFlags } from '../lib/flags';
+import { PixelLandscape, PixelToggle } from './pixel';
 import { REPO, blob } from '../lib/format';
-import { SwitchMark } from './marks';
 
 export function Shell() {
   const { pathname, hash } = useLocation();
+  const { pixelated, setPixelated } = useFlags();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -26,54 +28,58 @@ export function Shell() {
     window.scrollTo({ top: 0 });
   }, [pathname, hash]);
 
-  const homeHash = (target: string) => () => (pathname === '/' && hash === target ? 'active' : '');
-
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
       <header className={`nav ${scrolled ? 'is-scrolled' : ''}`}>
-        <div className="nav__pill">
+        <div className="nav__inner">
           <Link to="/" className="brand" aria-label="Interface Wars home">
-            <SwitchMark />
+            <span className="brand__switch" aria-hidden="true">
+              <i />
+            </span>
             <span className="brand__name">
-              Interface <em>Wars</em>
+              Interface<b>Wars</b>
             </span>
           </Link>
           <nav className="nav__links" aria-label="Main">
-            <NavLink to="/#verdict" className={homeHash('#verdict')}>
+            <NavLink to="/#verdict" className={() => (pathname === '/' && hash === '#verdict' ? 'active' : '')}>
               Verdict
             </NavLink>
             <NavLink to="/arena">Arena</NavLink>
-            <NavLink to="/trials">Trials</NavLink>
-            <NavLink to="/#findings" className={homeHash('#findings')}>
+            <NavLink to="/trials" end={false}>
+              Trials
+            </NavLink>
+            <NavLink to="/#findings" className={() => (pathname === '/' && hash === '#findings' ? 'active' : '')}>
               Findings
             </NavLink>
             <NavLink to="/method">Method</NavLink>
           </nav>
-          <a className="btn btn--ink btn--sm" href={REPO}>
-            <GithubLogo weight="fill" aria-hidden="true" />
-            <span>Source</span>
-          </a>
+          <div className="nav__actions">
+            <PixelToggle on={pixelated} onChange={setPixelated} label={pixelated ? '8-bit' : 'HD'} />
+            <a className="btn btn--ghost btn--sm" href={REPO}>
+              <GithubLogo weight="bold" aria-hidden="true" />
+              <span>GitHub</span>
+            </a>
+          </div>
         </div>
       </header>
-      <nav className="tabbar" aria-label="Main, compact">
-        <NavLink to="/" end>
-          Home
-        </NavLink>
-        <NavLink to="/arena">Arena</NavLink>
-        <NavLink to="/trials">Trials</NavLink>
-        <NavLink to="/method">Method</NavLink>
-      </nav>
       <main id="main">
         <Outlet />
       </main>
       <footer className="footer">
-        <div className="container footer__top">
-          <p className="footer__lead">
-            A pre-registered experiment, run by <em>Flagsmith Experimentation</em>, for the WeMakeDevs × Flagsmith Toggle Wars hackathon.
-          </p>
+        <PixelLandscape />
+        <div className="footer__inner">
+          <div className="footer__brand">
+            <span className="brand__name">
+              Interface<b>Wars</b>
+            </span>
+            <p>
+              A pre-registered experiment run with Flagsmith Experimentation for the WeMakeDevs × Flagsmith Toggle Wars hackathon, Track 01 “Test Something
+              Real”.
+            </p>
+          </div>
           <div className="footer__cols">
             <div>
               <h3>Evidence</h3>
@@ -87,10 +93,10 @@ export function Shell() {
               <a href={blob('skills/flagsmith-ops/SKILL.md')}>The Agent Skill</a>
               <a href={blob('docs/FLAGSMITH_FINDINGS.md')}>Flagsmith findings</a>
               <a href={blob('docs/EVIDENCE_INDEX.md')}>Evidence index</a>
-              <a href={REPO}>Source code</a>
+              <a href={REPO}>Source on GitHub</a>
             </div>
             <div>
-              <h3>Elsewhere</h3>
+              <h3>Hackathon</h3>
               <a href="https://www.wemakedevs.org/hackathons/flagsmith">
                 Toggle Wars <ArrowUpRight aria-hidden="true" />
               </a>
@@ -103,12 +109,9 @@ export function Shell() {
             </div>
           </div>
         </div>
-        <div className="footer__mark" aria-hidden="true">
-          Interface <em>Wars</em>
-        </div>
-        <div className="container footer__base">
-          <span>MIT licensed</span>
-          <span className="mono">every number on this site is read from runs/main</span>
+        <div className="footer__base">
+          <span>MIT licensed · data exported from runs/main</span>
+          <span className="mono">flag render_mode = {pixelated ? '8bit' : 'hd'}</span>
         </div>
       </footer>
     </>

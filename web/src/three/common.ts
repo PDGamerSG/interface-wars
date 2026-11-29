@@ -3,12 +3,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { ArmKey } from '../data/types';
 
 export const ARM_HEX: Record<ArmKey, string> = {
-  mcp: '#d55e00',
-  cli: '#0072b2',
-  cli_skill: '#009e73',
+  mcp: '#e07bb0',
+  cli: '#56b4e9',
+  cli_skill: '#f5a524',
 };
-export const FALLEN_HEX = '#1c222b';
-export const FAIL_GLOW_HEX = '#c92a2a';
+export const FAIL_HEX = '#ff5d5d';
+export const BG_HEX = '#08080a';
+export const PURPLE_HEX = '#8b7bff';
 
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
