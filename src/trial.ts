@@ -2,10 +2,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { jobFor, grade } from './jobs/catalog.ts';
-import { createSandbox, destroySandbox, diff, snapshot } from './lab/sandbox.ts';
+import { createSandbox, destroySandbox, diff, snapshot, type Sandbox } from './lab/sandbox.ts';
 import { openCliArm } from './arms/cli.ts';
 import { openMcpArm } from './arms/mcp.ts';
-import { runAgent, MODEL, EFFORT, type AgentResult } from './agent/loop.ts';
+import { runAgent, MODEL, EFFORT, type AgentEvent, type AgentResult } from './agent/loop.ts';
 import { dryRunAgent, DRY_RUN } from './agent/dryrun.ts';
 import type { ArmName, Arm } from './arms/types.ts';
 import { RUNS } from './lab/config.ts';
@@ -49,16 +49,32 @@ export type TrialRecord = {
 // IW_WRITE_AUDIT=0 reproduces the registered protocol exactly, which graded the final snapshot only.
 const WRITE_AUDIT_ON = process.env.IW_WRITE_AUDIT !== '0';
 
-export async function runTrial(opts: { run: string; index: number; trialId: string; arm: ArmName }): Promise<TrialRecord> {
-  const job = jobFor(opts.index, opts.trialId);
+export type TrialOptions = {
+  run: string;
+  index: number;
+  trialId: string;
+  arm: ArmName;
+  // Live runs only (scripts/live.ts). jobSeed gives several trials the same job; keepSandbox leaves the sandbox
+  // organisation in Flagsmith after grading so its final state can be shown in the dashboard.
+  jobSeed?: string;
+  keepSandbox?: boolean;
+  onSandbox?: (sandbox: Sandbox) => void;
+  onEvent?: (event: AgentEvent) => void;
+};
+
+export async function runTrial(opts: TrialOptions): Promise<TrialRecord> {
+  const job = jobFor(opts.index, opts.jobSeed ?? opts.trialId);
   const startedAt = new Date().toISOString();
   const sandbox = await createSandbox(opts.trialId, job.seed);
+  opts.onSandbox?.(sandbox);
   let arm: Arm | undefined;
   try {
     const before = await snapshot(sandbox);
     const mark = WRITE_AUDIT_ON ? auditMark() : '';
     arm = opts.arm === 'mcp' ? await openMcpArm(sandbox) : await openCliArm(sandbox, opts.arm === 'cli_skill');
-    const result: AgentResult = DRY_RUN ? await dryRunAgent(opts.arm, job, sandbox) : await runAgent(arm, sandbox, job.task);
+    const result: AgentResult = DRY_RUN
+      ? await dryRunAgent(opts.arm, job, sandbox)
+      : await runAgent(arm, sandbox, job.task, undefined, { onEvent: opts.onEvent });
     const after = await snapshot(sandbox);
     const changes = diff(before, after);
     const grader = process.env.IW_GRADER ?? 'registered-v1';
@@ -106,6 +122,6 @@ export async function runTrial(opts: { run: string; index: number; trialId: stri
     return safeRecord;
   } finally {
     await arm?.close();
-    await destroySandbox(sandbox);
+    if (!opts.keepSandbox) await destroySandbox(sandbox);
   }
 }
