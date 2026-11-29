@@ -234,7 +234,7 @@ pinned in `src/arms/skill.ts` and has not been run in a paid comparison yet.
 
 <!-- Confirm this wording before submitting. -->
 - Claude Haiku 5.5 through the Claude API is the agent under test in every trial.
-- Claude Code helped write the harness, the verifier and this README.
+- Claude Code helped write the harness, the verifier, the results site and this README.
 
 ## License
 
