@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { ArrowRight, ArrowUpRight, Crown, Flag, GitPullRequest, Bug, Play } from '@phosphor-icons/react';
 import type { ArmKey } from '../data/types';
 import { useCore, useText, type Core } from '../data/load';
-import { ARM, ARMS, FAMILY_LABEL, blob, int, pct, secs, signedPct, signedPts, templateLabel, usd } from '../lib/format';
+import { ARM, ARMS, DEMO_VIDEO, FAMILY_LABEL, KICKOFF, REPO, blob, int, pct, secs, signedPct, signedPts, templateLabel, tree, usd } from '../lib/format';
 import { useFlags } from '../lib/flags';
 import { parseFindings, renderMarkdown } from '../lib/markdown';
 import { ArmTag, CountUp, ErrorNote, HpBar, Reveal, SectionLabel } from '../components/ui';
@@ -102,9 +102,19 @@ function Hero({ core }: { core: Core | null }) {
               Read the verdict <ArrowRight aria-hidden="true" />
             </Link>
           </div>
-          <a className="hero__source" href="https://www.youtube.com/watch?v=wm2mKxQDpHQ&t=1408s">
-            Kickoff stream at 23:28 <ArrowUpRight aria-hidden="true" />
-          </a>
+          <div className="hero__sources">
+            <a className="hero__source" href={KICKOFF}>
+              Kickoff stream at 23:28 <ArrowUpRight aria-hidden="true" />
+            </a>
+            {DEMO_VIDEO && (
+              <a className="hero__source" href={DEMO_VIDEO}>
+                Demo video <ArrowUpRight aria-hidden="true" />
+              </a>
+            )}
+            <a className="hero__source" href={REPO}>
+              Source and evidence on GitHub <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         <div className="hero__stage">
@@ -853,7 +863,7 @@ function AfterTheWar({ core }: { core: Core }) {
             {meta.afterShip.trials} got <code>{meta.approval.approvedArm}</code>, and all {meta.afterShip.rows.filter((r) => r.correct).length} finished their
             jobs.
           </p>
-          <a className="btn btn--ghost" href={blob('runs/after-ship/trials/')}>
+          <a className="btn btn--ghost" href={tree('runs/after-ship/trials')}>
             Post-ship trial records <ArrowUpRight aria-hidden="true" />
           </a>
         </div>
@@ -901,7 +911,18 @@ function Finale() {
           <Link className="btn btn--ghost" to="/method">
             Read the method <ArrowRight aria-hidden="true" />
           </Link>
+          {DEMO_VIDEO && (
+            <a className="btn btn--ghost" href={DEMO_VIDEO}>
+              Watch the demo <ArrowUpRight aria-hidden="true" />
+            </a>
+          )}
         </div>
+        <p className="finale__run">
+          Or replay the recorded experiment offline, with no API key, Docker or network: <code>npm ci && npm run demo</code>{' '}
+          <a href={`${REPO}#try-it`}>
+            How to run it <ArrowUpRight aria-hidden="true" />
+          </a>
+        </p>
       </div>
     </section>
   );

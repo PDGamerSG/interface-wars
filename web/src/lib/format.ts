@@ -26,3 +26,7 @@ export const templateLabel = (id: string) => id.replace(/_/g, ' ');
 
 export const REPO = 'https://github.com/PDGamerSG/interface-wars';
 export const blob = (path: string) => `${REPO}/blob/main/${path}`;
+export const tree = (path: string) => `${REPO}/tree/main/${path}`;
+export const KICKOFF = 'https://www.youtube.com/watch?v=wm2mKxQDpHQ&t=1408s';
+// Set to the demo video's URL once it is published; the hero, finale and footer then link to it.
+export const DEMO_VIDEO: string | null = null;

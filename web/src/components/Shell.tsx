@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { GithubLogo, ArrowUpRight } from '@phosphor-icons/react';
 import { useFlags } from '../lib/flags';
 import { PixelLandscape, PixelToggle } from './pixel';
-import { REPO, blob } from '../lib/format';
+import { DEMO_VIDEO, KICKOFF, REPO, blob, tree } from '../lib/format';
 
 export function Shell() {
   const { pathname, hash } = useLocation();
@@ -84,22 +84,37 @@ export function Shell() {
             <div>
               <h3>Evidence</h3>
               <a href={blob('prereg/PREREGISTRATION.md')}>Pre-registration</a>
+              <a href={blob('prereg/DEVIATIONS.md')}>Deviations</a>
               <a href={blob('runs/main/readout.md')}>Readout</a>
               <a href={blob('runs/main/approval.json')}>Human approval</a>
               <a href={blob('runs/main/sensitivity.md')}>Sensitivity report</a>
+              <a href={tree('runs/after-ship/trials')}>Post-ship trials</a>
+              <a href={blob('runs/skill-check.md')}>Skill revision check</a>
             </div>
             <div>
               <h3>Build</h3>
               <a href={blob('skills/flagsmith-ops/SKILL.md')}>The Agent Skill</a>
-              <a href={blob('docs/FLAGSMITH_FINDINGS.md')}>Flagsmith findings</a>
+              <a href={`${REPO}#revision-2-staged-experiment-drafts`}>Skill revisions 2 and 3</a>
+              <a href={blob('docs/RELEASE_GATE.md')}>Release gate</a>
+              <a href={`${REPO}#try-it`}>Run it yourself</a>
+              <a href={blob('docs/OPERATIONS.md')}>Operations guide</a>
               <a href={blob('docs/EVIDENCE_INDEX.md')}>Evidence index</a>
               <a href={REPO}>Source on GitHub</a>
             </div>
             <div>
               <h3>Hackathon</h3>
+              {DEMO_VIDEO && (
+                <a href={DEMO_VIDEO}>
+                  Demo video <ArrowUpRight aria-hidden="true" />
+                </a>
+              )}
               <a href="https://www.wemakedevs.org/hackathons/flagsmith">
                 Toggle Wars <ArrowUpRight aria-hidden="true" />
               </a>
+              <a href={KICKOFF}>
+                Kickoff stream <ArrowUpRight aria-hidden="true" />
+              </a>
+              <a href={blob('docs/FLAGSMITH_FINDINGS.md#upstream-status')}>Upstream PRs and issues</a>
               <a href="https://www.flagsmith.com/">
                 Flagsmith <ArrowUpRight aria-hidden="true" />
               </a>
@@ -110,7 +125,9 @@ export function Shell() {
           </div>
         </div>
         <div className="footer__base">
-          <span>MIT licensed · data exported from runs/main</span>
+          <span>
+            <a href={blob('LICENSE')}>MIT licensed</a> · data exported from <a href={tree('runs/main')}>runs/main</a>
+          </span>
           <span className="mono">flag render_mode = {pixelated ? '8bit' : 'hd'}</span>
         </div>
       </footer>

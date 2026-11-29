@@ -39,6 +39,8 @@
   --container-wide: 1520px;
   --gutter: clamp(18px, 4vw, 40px);
   --nav-h: 64px;
+  /* Height of everything fixed at the top: the nav, plus its links row below 960px. Sticky elements stick below it. */
+  --nav-total: var(--nav-h);
 
   --radius: 16px;
   --radius-sm: 9px;

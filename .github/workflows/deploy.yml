@@ -41,7 +41,7 @@ jobs:
 
       - name: Check the published pages and data
         run: |
-          for path in / /readout.json /meta.json /trials.json; do
+          for path in / /readout.json /meta.json /trials.json /robots.txt /sitemap.xml /trials/main-0154; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$path")
             echo "$path $code"
             [ "$code" = 200 ] || exit 1
