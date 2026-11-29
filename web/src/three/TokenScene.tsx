@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { BG_HEX, disposeScene, easeOutBounce, makeEnvironment, makeRenderer, prefersReducedMotion, runWhileVisible } from './common';
+import { disposeScene, easeOutBounce, makeEnvironment, makeRenderer, prefersReducedMotion, runWhileVisible } from './common';
 
 // Each voxel is 250 tokens of context the model reads before it can act. Piles drop in when scrolled into view.
 
@@ -25,31 +25,32 @@ export default function TokenScene({ piles }: { piles: Pile[] }) {
     const wrap = wrapRef.current!;
     const canvas = canvasRef.current!;
     const reduced = prefersReducedMotion();
-    const renderer = makeRenderer(canvas, { maxDpr: 2 });
+    const renderer = makeRenderer(canvas, { alpha: true, maxDpr: 2 });
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     const labels = new CSS2DRenderer();
     labels.domElement.className = 'scene-labels';
     wrap.appendChild(labels.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(BG_HEX);
     scene.environment = makeEnvironment(renderer);
-    scene.environmentIntensity = 0.5;
-    scene.add(new THREE.HemisphereLight('#c9c2ff', '#100e16', 0.8));
-    const sun = new THREE.DirectionalLight('#ffffff', 2.4);
+    scene.environmentIntensity = 0.7;
+    scene.add(new THREE.HemisphereLight('#ffffff', '#cfd8e3', 1.0));
+    const sun = new THREE.DirectionalLight('#ffffff', 2.0);
     sun.position.set(-6, 14, 8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -4 });
     scene.add(sun);
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.4 }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.16 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -SIZE / 2;
     floor.receiveShadow = true;
     scene.add(floor);
-    const grid = new THREE.GridHelper(40, 80, '#1c1a25', '#141219');
+    const grid = new THREE.GridHelper(40, 80, '#cfd6de', '#dde3e9');
     grid.position.y = -SIZE / 2 + 0.001;
     scene.add(grid);
 
@@ -75,7 +76,7 @@ export default function TokenScene({ piles }: { piles: Pile[] }) {
       scene.add(label);
     });
 
-    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(SIZE, SIZE, SIZE), new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.1 }), blocks.length);
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(SIZE, SIZE, SIZE), new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.2 }), blocks.length);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     const shade = new THREE.Color();

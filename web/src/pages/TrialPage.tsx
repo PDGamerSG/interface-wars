@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Sword } from '@phosphor-icons/reac
 import { useCore, useTrial } from '../data/load';
 import { ARM, FAMILY_LABEL, blob, int, secs, templateLabel, usd } from '../lib/format';
 import { ArmTag, ErrorNote, Loading, ResultTag } from '../components/ui';
-import { PixelSprite } from '../components/pixel';
+import { ArmMark } from '../components/marks';
 import { Outcome, Transcript } from '../components/transcript';
 
 export default function TrialPage() {
@@ -58,7 +58,7 @@ export default function TrialPage() {
       </div>
 
       <header className="trial__head">
-        <PixelSprite arm={trial.arm} className="trial__sprite" />
+        <ArmMark arm={trial.arm} size={84} className="trial__sprite" />
         <div>
           <div className="trial__meta">
             <ArmTag arm={trial.arm} />

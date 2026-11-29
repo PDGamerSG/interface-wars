@@ -3,9 +3,9 @@ import type { ArmKey } from '../data/types';
 export const ARMS: ArmKey[] = ['mcp', 'cli', 'cli_skill'];
 
 export const ARM: Record<ArmKey, { label: string; short: string; color: string; loadout: string; title: string }> = {
-  mcp: { label: 'MCP', short: 'MCP', color: 'var(--arm-mcp)', loadout: '54 official MCP tools, no shell', title: 'The Toolbelt' },
-  cli: { label: 'CLI', short: 'CLI', color: 'var(--arm-cli)', loadout: 'bash + Flagsmith CLI v2 + jq', title: 'The Terminal' },
-  cli_skill: { label: 'CLI + Skill', short: 'CLI+SKILL', color: 'var(--arm-skill)', loadout: 'bash + CLI v2 + flagsmith-ops skill', title: 'The Scholar' },
+  mcp: { label: 'MCP', short: 'MCP', color: 'var(--arm-mcp)', loadout: '54 official MCP tools, no shell', title: 'the toolbelt' },
+  cli: { label: 'CLI', short: 'CLI', color: 'var(--arm-cli)', loadout: 'bash + Flagsmith CLI v2 + jq', title: 'the terminal' },
+  cli_skill: { label: 'CLI + Skill', short: 'CLI+SKILL', color: 'var(--arm-skill)', loadout: 'bash + CLI v2 + flagsmith-ops skill', title: 'the scholar' },
 };
 
 export const FAMILY_LABEL: Record<string, string> = {
