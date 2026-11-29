@@ -130,16 +130,25 @@
 }
 
 .race-bar {
+  --race-h: 40px;
   position: sticky;
-  top: calc(var(--nav-h) + 8px);
+  top: var(--nav-h);
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 16px;
+  height: var(--race-h);
   margin-top: 20px;
-  padding-block: 10px;
   color: var(--text-2);
   font-size: 12.5px;
+  /* Opaque across the full viewport width, so lane content never shows through or beside it while it is stuck. */
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+/* While the race runs, the lane headers stick below the race bar instead of under it. */
+.race-bar ~ .lanes .lane__head {
+  top: calc(var(--nav-h) + 40px);
 }
 .race-bar__track {
   flex: 1;
