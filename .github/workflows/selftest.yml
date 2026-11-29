@@ -51,11 +51,16 @@ jobs:
 
       - name: Check the published files and route entry points
         run: |
-          for path in index.html 404.html readout.json meta.json trials.json version.json og.png data/readout.json \
-                      arena/start_experiment/index.html trials/main-0138/index.html method/index.html; do
+          for path in index.html 404.html readout.json meta.json trials.json version.json og.png apple-touch-icon.png \
+                      robots.txt sitemap.xml data/readout.json arena/start_experiment/index.html trials/main-0138/index.html \
+                      method/index.html; do
             test -s "judge-site/dist/$path" || { echo "missing $path"; exit 1; }
           done
           jq -e '(.perArm | length) == 3 and .trials > 0' judge-site/dist/readout.json > /dev/null
+          grep -q '<title>main-0138 · Interface Wars</title>' judge-site/dist/trials/main-0138/index.html
+          grep -q 'rel="canonical" href="https://interfacewars.pallabdas.me/trials/main-0138"' judge-site/dist/trials/main-0138/index.html
+          grep -q 'content="noindex"' judge-site/dist/404.html
+          test "$(grep -c '<loc>' judge-site/dist/sitemap.xml)" -eq "$(( $(jq length judge-site/dist/trials.json) + 20 ))"
 
   selftest:
     runs-on: ubuntu-latest

@@ -73,15 +73,20 @@ new runs and do not alter the archived `main` records.
 
 ## Public judge site
 
-The repository includes a small read-only static presentation in `judge-site/`. It reads the committed aggregate export and links to the source evidence without exposing raw transcript records or making Flagsmith writes. Render can build it with `npm --prefix judge-site run build` and publish `judge-site/dist`.
+The results site is the React, Vite and three.js app in `web/`. It reads only the committed, redacted export in
+`web/public/data/` and makes no Flagsmith writes. `judge-site/build.mjs` builds it into `judge-site/dist`, which Render
+publishes with `npm --prefix judge-site run build`. The build writes an `index.html` for every route (the arena, all 16
+job pages, the trial list, all 255 trial pages and the method), each with its own title, description and canonical
+URL, so a shared link previews the page it points to. It also writes `sitemap.xml`, `robots.txt`, a `404.html` marked
+`noindex`, and `version.json`. The `site` job in the checks workflow builds it and checks these files on every change.
 
 Open the live judge site at [interfacewars.pallabdas.me](https://interfacewars.pallabdas.me/). It is a Render static
 site built from `main` with the build described above. The domain is a Namecheap CNAME to `interface-wars.onrender.com`.
 
 After `checks` passes on `main`, the deploy workflow reads the commit served at `/version.json`. If that release already
 includes the candidate, the workflow leaves it live and checks the published pages. Otherwise it requests the exact
-commit using `RENDER_DEPLOY_HOOK`, waits for that SHA to appear on the custom domain, and checks the page and its three
-data files. An unreadable live version or commit comparison fails the automatic run. A missing version file (HTTP 404)
+commit using `RENDER_DEPLOY_HOOK`, waits for that SHA to appear on the custom domain, and checks the home page, its
+three data files, `robots.txt`, `sitemap.xml` and one trial page. An unreadable live version or commit comparison fails the automatic run. A missing version file (HTTP 404)
 allows first publication. To explicitly redeploy a selected ref, run `deploy` from the Actions tab.
 
 Published trial records pass through the same field-aware redactor before they are written to `runs/` or exported to the site. Historical Flagsmith environment keys become stable `[env-…]` labels for trace matching, while server keys and other credential fields become `[REDACTED]`. The exporter fails if a credential-shaped value remains.
