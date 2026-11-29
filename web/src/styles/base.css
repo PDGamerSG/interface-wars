@@ -6,7 +6,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--nav-h) + 24px);
+  scroll-padding-top: calc(var(--nav-total) + 24px);
 }
 
 body {
@@ -859,6 +859,7 @@ button {
   }
   :root {
     --nav-h: 58px;
+    --nav-total: calc(var(--nav-h) + 40px);
   }
   .page-pad {
     padding-top: calc(var(--nav-h) + 40px + 36px);

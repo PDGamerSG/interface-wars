@@ -1077,7 +1077,7 @@
 }
 .pipeline__aside {
   position: sticky;
-  top: calc(var(--nav-h) + 48px);
+  top: calc(var(--nav-total) + 48px);
 }
 .pipeline__aside p {
   margin-top: 20px;
