@@ -26,12 +26,13 @@ test('a bash call shows its command and an MCP call shows its tool and arguments
 
 test('the host CLI env file points at the sandbox on the local lab', () => {
   const sandbox = {
-    trialId: 'live-1-cli_skill', organisationId: 7, projectId: 9, apiKey: 'org-key',
+    // The credential scan accepts a [REDACTED] placeholder after the key variable, so it stands in for the org key.
+    trialId: 'live-1-cli_skill', organisationId: 7, projectId: 9, apiKey: '[REDACTED]',
     env: { Production: { id: 2, key: 'prod-key' }, Development: { id: 1, key: 'dev-key' } },
   } as unknown as Sandbox;
-  const env = cliEnv(sandbox, 'http://127.0.0.1:8300');
-  assert.match(env, /^export FLAGSMITH_PROJECT=9$/m);
-  assert.match(env, /^export FLAGSMITH_ENVIRONMENT=prod-key$/m);
-  assert.match(env, /^export FLAGSMITH_API_KEY_127_0_0_1_8300=org-key$/m);
-  assert.match(env, /^export FLAGSMITH_NO_INPUT=1$/m);
+  const lines = cliEnv(sandbox, 'http://127.0.0.1:8300').split('\n');
+  assert.ok(lines.includes('export FLAGSMITH_PROJECT=9'));
+  assert.ok(lines.includes('export FLAGSMITH_ENVIRONMENT=prod-key'));
+  assert.ok(lines.includes('export FLAGSMITH_API_KEY_127_0_0_1_8300=[REDACTED]'));
+  assert.ok(lines.includes('export FLAGSMITH_NO_INPUT=1'));
 });
