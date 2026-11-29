@@ -5,7 +5,7 @@ import { useCore, useText } from '../data/load';
 import { ARM, ARMS, blob, int } from '../lib/format';
 import { renderMarkdown } from '../lib/markdown';
 import { ArmTag, Loading, SectionLabel } from '../components/ui';
-import { PixelSprite } from '../components/pixel';
+import { ArmMark } from '../components/marks';
 
 const DOCS = [
   { key: 'prereg', label: 'Pre-registration', file: 'preregistration.md', repo: 'prereg/PREREGISTRATION.md' },
@@ -45,7 +45,7 @@ export default function Method() {
       <div className="arms-setup">
         {ARMS.map((arm) => (
           <article key={arm} style={{ '--c': ARM[arm].color } as CSSProperties}>
-            <PixelSprite arm={arm} className="arms-setup__sprite" />
+            <ArmMark arm={arm} size={52} className="arms-setup__sprite" />
             <div>
               <ArmTag arm={arm} />
               <p>{SETUP[arm]}</p>

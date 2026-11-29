@@ -1,57 +1,49 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #08080a;
-  --bg-2: #0b0b0f;
-  --panel: #0f0f14;
-  --panel-2: #14141b;
-  --panel-3: #1b1b24;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: rgba(255, 255, 255, 0.12);
-  --line-3: rgba(255, 255, 255, 0.22);
+  --bg: #eef1f5;
+  --bg-2: #e6eaf0;
+  --surface: #ffffff;
+  --surface-2: #f7f9fb;
+  --ink: #0b0f14;
+  --ink-2: #333c48;
+  --muted: #646f7e;
+  --faint: #98a1ad;
+  --line: rgba(11, 15, 20, 0.08);
+  --line-2: rgba(11, 15, 20, 0.14);
+  --line-3: rgba(11, 15, 20, 0.26);
 
-  --text: #f5f5f7;
-  --text-2: #c9c9d2;
-  --muted: #8f8e9c;
-  --faint: #5f5e6c;
+  /* Okabe-Ito: distinct under common colour-vision deficiencies; always paired with a name and a shape */
+  --arm-mcp: #d55e00;
+  --arm-cli: #0072b2;
+  --arm-skill: #009e73;
+  --arm-mcp-ink: #b34e00;
+  --arm-cli-ink: #005d92;
+  --arm-skill-ink: #00785a;
 
-  --purple: #8b7bff;
-  --purple-2: #6d5cff;
-  --purple-deep: #3d32a3;
-  --purple-soft: rgba(139, 123, 255, 0.14);
-  --orange: #f5a524;
-  --gold: #ffd27a;
+  --green: #00785a;
+  --green-soft: #e1f4ee;
+  --fail: #c92a2a;
+  --fail-soft: #fdecec;
+  --ice: #d9e8f8;
 
-  /* Okabe-Ito derived: distinct for common colour-vision deficiencies, always paired with a name and a glyph */
-  --arm-mcp: #e07bb0;
-  --arm-cli: #56b4e9;
-  --arm-skill: #f5a524;
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Geist Variable', Geist, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
-  --pass: #5ee0a0;
-  --fail: #ff5d5d;
-
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Inter Variable', Inter, system-ui, -apple-system, sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-pixel: 'Silkscreen', var(--font-mono);
-
-  --container: 1240px;
-  --container-wide: 1520px;
+  --container: 1200px;
+  --container-wide: 1480px;
   --gutter: clamp(18px, 4vw, 40px);
-  --nav-h: 64px;
+  --nav-h: 76px;
 
-  --radius: 16px;
-  --radius-sm: 9px;
-  --radius-xs: 6px;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --radius-xs: 9px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 32px -12px rgba(16, 24, 40, 0.14);
+  --shadow-lg: 0 2px 4px rgba(16, 24, 40, 0.04), 0 30px 70px -24px rgba(16, 24, 40, 0.22);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-/* The render_mode flag: 8-bit squares the corners and steps the shadows. */
-:root[data-render='8bit'] {
-  --radius: 2px;
-  --radius-sm: 2px;
-  --radius-xs: 1px;
 }

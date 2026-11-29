@@ -5,7 +5,7 @@ import type { ArmKey, TrialRow } from '../data/types';
 import { useCore, useTrial } from '../data/load';
 import { ARM, ARMS, FAMILY_LABEL, int, secs, templateLabel, usd } from '../lib/format';
 import { ArmTag, ErrorNote, Loading, ResultTag, SectionLabel } from '../components/ui';
-import { PixelSprite } from '../components/pixel';
+import { ArmMark } from '../components/marks';
 import { Outcome, Transcript } from '../components/transcript';
 
 const SHOWCASE: Record<string, Record<ArmKey, string>> = {
@@ -109,18 +109,18 @@ export default function Arena() {
           </div>
           <div className="arena__actions">
             {playing ? (
-              <button type="button" className="btn btn--primary" onClick={() => setPlaying(false)}>
+              <button type="button" className="btn btn--ink" onClick={() => setPlaying(false)}>
                 <Pause weight="fill" aria-hidden="true" /> Pause
               </button>
             ) : (
-              <button type="button" className="btn btn--primary" onClick={step === null ? startRace : () => setPlaying(true)}>
+              <button type="button" className="btn btn--ink" onClick={step === null ? startRace : () => setPlaying(true)}>
                 <Play weight="fill" aria-hidden="true" /> {step === null ? 'Race replay' : 'Resume'}
               </button>
             )}
             {step !== null && (
               <button
                 type="button"
-                className="btn btn--ghost"
+                className="btn btn--line"
                 onClick={() => {
                   setPlaying(false);
                   setStep(null);
@@ -184,7 +184,7 @@ export default function Arena() {
         ))}
       </div>
       <div className="container arena__foot">
-        <Link className="btn btn--ghost" to="/trials">
+        <Link className="btn btn--line" to="/trials">
           Browse all trials <ArrowRight aria-hidden="true" />
         </Link>
       </div>
@@ -199,7 +199,7 @@ function Lane({ arm, rows, id, step, onChoose }: { arm: ArmKey; rows: TrialRow[]
   return (
     <section className={`lane ${finished ? 'is-done' : ''}`} style={{ '--c': ARM[arm].color } as CSSProperties} aria-label={`${ARM[arm].label} trial`}>
       <header className="lane__head">
-        <PixelSprite arm={arm} className="lane__sprite" />
+        <ArmMark arm={arm} size={40} className="lane__sprite" />
         <div className="lane__who">
           <ArmTag arm={arm} />
           <label className="lane__select">
