@@ -157,6 +157,10 @@ node scripts/sensitivity.ts                    # the staging and job-mix checks 
 node src/cli.ts show main-0154                 # one trial, turn by turn
 ```
 
+To run real agents live on the local lab and watch the result in the Flagsmith dashboard, follow
+[docs/LIVE_DEMO.md](docs/LIVE_DEMO.md). `npm run live -- --arms mcp,cli,cli_skill --race` gives three agents the same
+job at once and prints each tool call as it returns.
+
 [docs/OPERATIONS.md](docs/OPERATIONS.md) covers everything else:
 
 - running a fresh experiment on a local Docker lab
